@@ -77,6 +77,28 @@ void main() {
     expect(controller.loadingState.value, isA<Success>());
   });
 
+  test('a mismatched profile uid is rejected instead of showing another user',
+      () async {
+    final controller = _ParallelUser(uid: '200');
+    final done = controller.onGetUserData();
+    await Future<void>.delayed(Duration.zero);
+    controller.profile.complete(Success(
+        Datum(entityType: 'user', uid: 100, username: '当前登录用户')));
+    await done;
+    expect(controller.userState.value, isA<Error>());
+    expect((controller.userState.value as Error).errMsg, contains('不匹配'));
+    expect(controller.username, isNull);
+  });
+
+  test('an invalid uid sends no profile or feed request', () async {
+    final controller = _ParallelUser(uid: 'target-name');
+    await controller.onGetUserData();
+    expect(controller.feedCalls, 0);
+    expect(controller.profile.isCompleted, isFalse);
+    expect(controller.userState.value, isA<Error>());
+    expect(controller.loadingState.value, isA<Error>());
+  });
+
   test('a locally blocked user skips the feed request entirely', () async {
     await GStorage.blackList
         .put(BlackListBoxKey.userBlackList, <String>['1007278']);

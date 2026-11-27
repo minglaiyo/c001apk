@@ -55,8 +55,17 @@ void main() {
     await Hive.close();
     await directory.delete(recursive: true);
   });
-  test('reference typography composes app and system text scales', () {
-    final theme = applyAppTypography(ThemeData(useMaterial3: true));
+  test('app typography follows the system font and composes text scales', () {
+    final theme = buildAppTheme(
+      ColorScheme.fromSeed(seedColor: Colors.blue),
+      dynamicSurfaceTint: false,
+    );
+    expect(theme.textTheme.bodyMedium!.fontFamily, 'sans-serif');
+    expect(theme.appBarTheme.titleTextStyle!.fontFamily, 'sans-serif');
+    expect(theme.listTileTheme.titleTextStyle!.fontFamily, 'sans-serif');
+    expect(theme.listTileTheme.subtitleTextStyle!.fontFamily, 'sans-serif');
+    expect(theme.dialogTheme.titleTextStyle!.fontFamily, 'sans-serif');
+    expect(theme.snackBarTheme.contentTextStyle!.fontFamily, 'sans-serif');
     expect(theme.appBarTheme.titleTextStyle!.fontSize, 16);
     expect(theme.listTileTheme.titleTextStyle!.fontSize, 16);
     expect(theme.listTileTheme.subtitleTextStyle!.fontSize, 12);

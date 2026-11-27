@@ -259,7 +259,7 @@ class FeedReplyCard extends StatelessWidget {
                         : '';
                 return data.ruid == 0
                     ? '<a class="feed-link-uname" href="/u/${data.uid}">${data.userInfo?.username}$replyTag</a>'
-                    : '<a class="feed-link-uname" href="/u/${data.uid}">${data.userInfo?.username}$replyTag</a>回复<a class="feed-link-uname" href="/u/${data.rusername}">${data.rusername}$rReplyTag</a>';
+                    : '<a class="feed-link-uname" href="/u/${data.uid}">${data.userInfo?.username}$replyTag</a>回复<a class="feed-link-uname" href="/u/${data.ruid}">${data.rusername}$rReplyTag</a>';
               }(),
       ),
     );

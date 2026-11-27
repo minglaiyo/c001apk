@@ -82,11 +82,10 @@ void _resolve(
     final id = Uri.parse(path).path.substring('/event/'.length);
     Get.toNamed('/event/$id');
   } else if (path.startsWith(Constants.PREFIX_USER)) {
-    String uid = Uri.parse(path).pathSegments.skip(1).join('/');
-    try {
-      uid = Uri.encodeComponent(uid);
-    } catch (e) {
-      debugPrint(e.toString());
+    final uid = Uri.parse(path).pathSegments.skip(1).join('/');
+    if (!RegExp(r'^[0-9]+$').hasMatch(uid)) {
+      SmartDialog.showToast('用户链接无效');
+      return;
     }
     Get.toNamed('/u/$uid');
   } else if (path.startsWith(Constants.PREFIX_APP)) {

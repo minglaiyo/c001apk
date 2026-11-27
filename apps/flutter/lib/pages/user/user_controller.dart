@@ -13,6 +13,8 @@ import '../../utils/global_data.dart';
 import '../../logic/local_follow/local_follow_store.dart';
 import '../../logic/network/api_failure.dart';
 
+final _numericUid = RegExp(r'^[0-9]+$');
+
 class UserController extends CommonController {
   UserController({
     required this.uid,
@@ -20,6 +22,8 @@ class UserController extends CommonController {
 
   late String uid;
   String? username;
+
+  bool get hasValidUid => _numericUid.hasMatch(uid);
 
   RxDouble scrollRatio = 0.0.obs;
 
@@ -64,6 +68,9 @@ class UserController extends CommonController {
 
   @override
   Future<LoadingState> customGetData() {
+    if (!hasValidUid) {
+      return Future.value(LoadingState.error('用户编号无效'));
+    }
     return NetworkRepo.getUserFeed(
       uid: uid,
       page: page,
@@ -79,21 +86,32 @@ class UserController extends CommonController {
   }
 
   /// 资料请求单独抽出，便于测试注入。
-  Future<LoadingState> fetchUserData() =>
-      NetworkRepo.getDataFromUrl(url: '/v6/user/space?uid=$uid');
+  Future<LoadingState> fetchUserData() async {
+    if (!hasValidUid) return LoadingState.error('用户编号无效');
+    return NetworkRepo.getDataFromUrl(url: '/v6/user/space?uid=$uid');
+  }
 
   Future<void> onGetUserData() async {
-    // 动态列表与资料请求并行：/u/:uid 传入的就是数字 uid，与资料回包一致，
-    // 无需等资料回包再发起列表请求，首屏少等一个来回。屏蔽判定读的是本机
-    // 名单，不依赖资料内容，可先行短路：已屏蔽用户直接不发列表请求。
-    // （此前 uid 会用资料回包重写一次；路由保证进来就是数字 uid，二者恒等，
-    // 不再中途改写以免列表分页与已发请求不一致。）
+    if (!hasValidUid) {
+      final error = LoadingState.error('用户链接无效');
+      userState.value = error;
+      loadingState.value = error;
+      return;
+    }
+    // 动态列表与资料请求并行，首屏不等资料回包；路由与 controller 拒绝非数字
+    // uid，资料回包再校验身份，避免服务端回退到其他用户。
     final locallyBlocked =
         GStorage.checkUser(uid) && !revealedAuthorUids.contains(uid);
     final feedFuture = locallyBlocked ? null : onGetData();
-    final LoadingState response = await fetchUserData();
+    LoadingState response = await fetchUserData();
     if (response is Success) {
-      username = (response.response as Datum).username;
+      final data = response.response as Datum;
+      final responseUid = data.uid?.toString();
+      if (responseUid != null && responseUid != uid) {
+        response = LoadingState.error('用户资料不匹配，请刷新后重试');
+      } else {
+        username = data.username;
+      }
     }
     isBlocked = GStorage.checkUser(uid);
     if (isBlocked && !revealedAuthorUids.contains(uid)) {

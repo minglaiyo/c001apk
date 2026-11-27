@@ -134,6 +134,36 @@ void main() {
     expect(opened, 'https://www.coolapk.com/t/test');
   });
 
+  for (final useMarkdown in [false, true]) {
+    testWidgets('body mention opens the mentioned user (Markdown: $useMarkdown)',
+        (tester) async {
+      const mention =
+          '<a class="feed-link-uname" href="/u/200">@目标用户</a>';
+      final body = useMarkdown
+          ? MarkdownBody(content: MarkdownContent.parse('## 正文\n\n$mention'))
+          : const FeedText(mention);
+      await tester.pumpWidget(GetMaterialApp(
+        getPages: [
+          GetPage(
+              name: '/u/:uid',
+              page: () => Scaffold(body: Text('用户 ${Get.parameters['uid']}')))
+        ],
+        home: Scaffold(body: SingleChildScrollView(child: body)),
+      ));
+      await tester.pumpAndSettle();
+      final mentionFinder =
+          find.textContaining('@目标用户', findRichText: true);
+      await tester.tapAt(tester.getTopLeft(mentionFinder) + const Offset(5, 5));
+      await tester.pumpAndSettle();
+      expect(find.text('用户 200'), findsOneWidget);
+      expect(Get.currentRoute, '/u/200');
+      expect(Get.parameters['uid'], '200');
+      expect(tester.takeException(), isNull);
+      await tester.pumpWidget(const SizedBox.shrink());
+      Get.reset();
+    });
+  }
+
   testWidgets('update notes render Markdown and dialog actions still return',
       (tester) async {
     final release = AppRelease.fromJson({
