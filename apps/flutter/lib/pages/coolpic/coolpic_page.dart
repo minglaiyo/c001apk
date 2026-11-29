@@ -5,6 +5,7 @@ import '../../pages/common/paged_list_content.dart';
 import '../../pages/coolpic/coolpic_controller.dart';
 import '../../pages/home/return_top_controller.dart';
 import '../../utils/device_util.dart';
+import '../../components/tab_change_announcer.dart';
 
 class CoolpicPage extends StatefulWidget {
   const CoolpicPage({super.key});
@@ -57,20 +58,24 @@ class _CoolpicPageState extends State<CoolpicPage>
           },
         ),
       ),
-      body: TabBarView(
+      body: TabChangeAnnouncer(
         controller: _tabController,
-        children: ['recommend', 'hot', 'newest']
-            .asMap()
-            .entries
-            .map((entry) => PagedListContent<CoolpicController>(
-                  key: ValueKey(entry.value),
-                  tag: entry.value + _title + _random,
-                  returnTopTag: _title + _random,
-                  tabIndex: entry.key,
-                  createController: () =>
-                      CoolpicController(type: entry.value, title: _title),
-                ))
-            .toList(),
+        labels: const ['精选', '热门', '最新'],
+        child: TabBarView(
+          controller: _tabController,
+          children: ['recommend', 'hot', 'newest']
+              .asMap()
+              .entries
+              .map((entry) => PagedListContent<CoolpicController>(
+                    key: ValueKey(entry.value),
+                    tag: entry.value + _title + _random,
+                    returnTopTag: _title + _random,
+                    tabIndex: entry.key,
+                    createController: () =>
+                        CoolpicController(type: entry.value, title: _title),
+                  ))
+              .toList(),
+        ),
       ),
     );
   }

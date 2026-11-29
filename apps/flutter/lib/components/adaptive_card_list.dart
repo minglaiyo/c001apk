@@ -4,6 +4,7 @@ import 'package:flutter_staggered_grid_view/flutter_staggered_grid_view.dart';
 import 'package:sliver_tools/sliver_tools.dart';
 
 import '../constants/app_motion.dart';
+import '../utils/storage_util.dart';
 
 /// 首次进入视口时的轻量淡入。
 ///
@@ -380,6 +381,9 @@ class _AdaptiveCardListState extends State<AdaptiveCardList> {
             key: _viewportKey,
             controller: _scroll,
             physics: widget.physics,
+            // #44: optionally build only what is on screen.
+            // ignore: deprecated_member_use
+            cacheExtent: GStorage.reducePrerender ? 0 : null,
             semanticChildCount: widget.itemCount,
             slivers: [cards],
           ),

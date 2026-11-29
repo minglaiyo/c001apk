@@ -1157,6 +1157,8 @@ class _FeedPageState extends State<FeedPage> {
                 child: CustomScrollView(
                   key: PageStorageKey('feed-reading:$_id'),
                   controller: _scrollController,
+                  // ignore: deprecated_member_use
+                  cacheExtent: GStorage.reducePrerender ? 0 : null,
                   physics: const AlwaysScrollableScrollPhysics(
                     parent: BouncingScrollPhysics(),
                   ),

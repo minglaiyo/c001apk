@@ -8,6 +8,8 @@ import '../../pages/home/return_top_controller.dart';
 import '../../pages/topic/discussion_sort_url.dart';
 import '../../pages/topic/topic_content_controller.dart';
 import '../../pages/topic/topic_order_controller.dart';
+import '../../pages/topic/topic_page.dart'
+    show isSortableTagFeedUrl, tagFeedUrlWithSort;
 
 class TopicContent extends StatefulWidget {
   const TopicContent({
@@ -72,25 +74,32 @@ class _TopicContentState extends State<TopicContent>
       }
     });
 
-    if (_isSortableDiscussion) {
+    if (_isSortableDiscussion || isSortableTagFeedUrl(widget.url)) {
       _topicOrderController = Get.find<TopicOrderController>(
           tag: (widget.tag ?? widget.id!) + widget.random);
       _topicOrderController?.topicSortType.listen((type) {
         if (_isProductDiscussion) {
-          _topicController.url =
-              productDiscussionSortUrl(widget.id!, type);
+          _topicController.url = productDiscussionSortUrl(widget.id!, type);
+        } else if (isSortableTagFeedUrl(widget.url)) {
+          _topicController.url = tagFeedUrlWithSort(widget.url, type);
         } else {
           _topicController.url =
               topicDiscussionSortUrl(_topicController.url, type);
         }
         _topicController.title = discussionSortLabel(type);
-        if (_topicController.loadingState.value is Success) {
-          _topicController.animateToTop();
-        } else {
-          _topicController.setLoadingState(LoadingState.loading());
-          _topicController.onGetData();
-        }
+        _reloadForSort();
       });
+    } else {
+      _topicOrderController = null;
+    }
+  }
+
+  void _reloadForSort() {
+    if (_topicController.loadingState.value is Success) {
+      _topicController.animateToTop();
+    } else {
+      _topicController.setLoadingState(LoadingState.loading());
+      _topicController.onGetData();
     }
   }
 

@@ -5,6 +5,7 @@ import '../../pages/common/paged_list_content.dart';
 import '../../pages/dyh/dyh_controller.dart';
 import '../../pages/home/return_top_controller.dart';
 import '../../utils/device_util.dart';
+import '../../components/tab_change_announcer.dart';
 
 class DyhPage extends StatefulWidget {
   const DyhPage({super.key});
@@ -57,20 +58,24 @@ class _DyhPageState extends State<DyhPage> with TickerProviderStateMixin {
           },
         ),
       ),
-      body: TabBarView(
+      body: TabChangeAnnouncer(
         controller: _tabController,
-        children: ['all', 'square']
-            .asMap()
-            .entries
-            .map((entry) => PagedListContent<DyhController>(
-                  key: ValueKey(entry.value),
-                  tag: entry.value + _id + _random,
-                  returnTopTag: _id + _title + _random,
-                  tabIndex: entry.key,
-                  createController: () =>
-                      DyhController(type: entry.value, id: _id),
-                ))
-            .toList(),
+        labels: const ['精选', '广场'],
+        child: TabBarView(
+          controller: _tabController,
+          children: ['all', 'square']
+              .asMap()
+              .entries
+              .map((entry) => PagedListContent<DyhController>(
+                    key: ValueKey(entry.value),
+                    tag: entry.value + _id + _random,
+                    returnTopTag: _id + _title + _random,
+                    tabIndex: entry.key,
+                    createController: () =>
+                        DyhController(type: entry.value, id: _id),
+                  ))
+              .toList(),
+        ),
       ),
     );
   }

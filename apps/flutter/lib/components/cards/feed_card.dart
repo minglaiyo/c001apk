@@ -10,6 +10,7 @@ import 'package:get/get.dart';
 
 import '../../components/cards/icon_mini_scroll_card.dart' show miniCardItem;
 import '../../components/cards/vote_card.dart';
+import '../../components/collapsible_height.dart';
 import '../../pages/collection/collection_picker_dialog.dart';
 import '../../components/html_text.dart';
 import '../../components/markdown_body.dart';
@@ -495,37 +496,61 @@ class FeedCard extends StatelessWidget {
           right: isFeedContent ? 16 : 10,
         ),
         child: ContentFilterText(
-            key: ValueKey('feed-message:${data.id}'),
-            source: data.message.orEmpty,
-            builder: (message) => isFeedContent
-                // 详情/文章正文：完整渲染，不做折叠。
-                ? FeedText(
-                    message,
-                    fontSize: reading ? 18 : 16,
-                    lineHeight: reading ? 1.7 : 1.5,
-                    forcePlain: forcePlain,
-                    picArr: data.picArr,
-                    mediaItems: mediaForDatum(data),
-                    contentId: data.id?.toString(),
-                  )
-                // 列表卡：最多 5 行 + 「查看更多」（与官方列表口径一致）。
-                // markdown 走原生 maxLines 截断（文本引擎自己裁，不切字），
-                // 非 markdown 由 FeedText 内部走量行裁切。
-                : FeedText(
-                    message,
-                    fontSize: 16,
-                    lineHeight: 1.5,
-                    preview: true,
-                    previewMaxLines: 5,
-                    onPreviewMore: () => FeedNavigation.open(
-                        context, '${data.id ?? data.entityId ?? ''}'),
-                    forcePlain: forcePlain,
-                    picArr: data.picArr,
-                    mediaItems: mediaForDatum(data),
-                    contentId: data.id?.toString(),
-                  )),
+          key: ValueKey('feed-message:${data.id}'),
+          source: data.message.orEmpty,
+          builder: (message) {
+            if (isFeedContent) {
+              return FeedText(
+                message,
+                fontSize: reading ? 18 : 16,
+                lineHeight: reading ? 1.7 : 1.5,
+                forcePlain: forcePlain,
+                picArr: data.picArr,
+                mediaItems: mediaForDatum(data),
+                contentId: data.id?.toString(),
+              );
+            }
+            if (GStorage.foldLongFeeds) {
+              return _foldWhenLong(
+                context,
+                FeedText(
+                  message,
+                  fontSize: 16,
+                  lineHeight: 1.5,
+                  forcePlain: forcePlain,
+                  picArr: data.picArr,
+                  mediaItems: mediaForDatum(data),
+                  contentId: data.id?.toString(),
+                ),
+              );
+            }
+            return FeedText(
+              message,
+              fontSize: 16,
+              lineHeight: 1.5,
+              preview: true,
+              previewMaxLines: 5,
+              onPreviewMore: () =>
+                  FeedNavigation.open(context, '${data.id ?? data.entityId ?? ''}'),
+              forcePlain: forcePlain,
+              picArr: data.picArr,
+              mediaItems: mediaForDatum(data),
+              contentId: data.id?.toString(),
+            );
+          },
+        ),
       )
     ];
+  }
+
+  /// List cards can clamp long bodies to about eight lines (#46).
+  Widget _foldWhenLong(BuildContext context, Widget child) {
+    if (isFeedContent || !GStorage.foldLongFeeds) return child;
+    return CollapsibleHeight(
+      key: ValueKey('feed-fold:${data.id}'),
+      maxHeight: MediaQuery.textScalerOf(context).scale(16) * 1.5 * 8,
+      child: child,
+    );
   }
 }
 
