@@ -2,6 +2,7 @@ import 'package:c001apk_flutter/components/adaptive_reading_pane.dart';
 import 'package:c001apk_flutter/components/feed_navigation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:get/get.dart';
 
 void main() {
   testWidgets(
@@ -166,5 +167,65 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('动态 1').hitTestable(), findsOneWidget);
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('automatic reading follows the pane size in a freeform window',
+      (tester) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(1600, 900);
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    await tester.pumpWidget(GetMaterialApp(
+      getPages: [
+        GetPage(
+          name: '/feed/:id',
+          page: () {
+            final id = Get.parameters['id'];
+            return Scaffold(
+              key: ValueKey('freeform-detail-$id'),
+              appBar: AppBar(leading: BackButton(onPressed: Get.back)),
+              body: const Text('独立正文'),
+            );
+          },
+        ),
+      ],
+      home: MediaQuery(
+        data: const MediaQueryData(size: Size(1600, 900)),
+        child: Align(
+          alignment: Alignment.topLeft,
+          child: SizedBox(
+            width: 800,
+            height: 500,
+            child: AdaptiveReadingPane(
+              detailBuilder: (_, id, close) => Scaffold(
+                key: ValueKey('freeform-detail-$id'),
+                appBar: AppBar(leading: BackButton(onPressed: close)),
+                body: const Text('正文'),
+              ),
+              child: Material(
+                child: Builder(
+                    builder: (context) => Column(children: [
+                          TextButton(
+                              onPressed: () =>
+                                  FeedNavigation.open(context, '1'),
+                              child: const Text('打开动态')),
+                          const Text('信息流'),
+                        ])),
+              ),
+            ),
+          ),
+        ),
+      ),
+    ));
+
+    await tester.tap(find.text('打开动态'));
+    await tester.pumpAndSettle();
+
+    expect(
+        tester.getSize(find.byKey(const ValueKey('freeform-detail-1'))).width,
+        1600);
+    expect(find.text('信息流').hitTestable(), findsNothing);
+    expect(tester.takeException(), isNull);
+    await tester.pumpWidget(const SizedBox.shrink());
   });
 }

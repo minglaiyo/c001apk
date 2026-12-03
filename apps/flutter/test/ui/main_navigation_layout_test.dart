@@ -222,6 +222,31 @@ void main() {
     expect(scroll.pixels, closeTo(offset, 1));
   });
 
+  testWidgets('freeform resizing keeps navigation inside short windows',
+      (tester) async {
+    await mount(tester);
+    for (final size in [
+      const Size(500, 360),
+      const Size(900, 320),
+      const Size(1200, 420),
+      const Size(500, 800),
+    ]) {
+      await tester.binding.setSurfaceSize(size);
+      await tester.pumpAndSettle();
+      final navigation = find.byType(LiquidNavigationBar);
+      expect(
+          tester.widget<LiquidNavigationBar>(navigation).direction,
+          size.width >= 600 ? Axis.vertical : Axis.horizontal);
+      expect(navigation, findsOneWidget);
+      final rect = tester.getRect(navigation);
+      expect(rect.left, greaterThanOrEqualTo(0));
+      expect(rect.top, greaterThanOrEqualTo(0));
+      expect(rect.right, lessThanOrEqualTo(size.width));
+      expect(rect.bottom, lessThanOrEqualTo(size.height));
+      expect(tester.takeException(), isNull);
+    }
+  });
+
   testWidgets('wide floating navigation is centered and selects vertically',
       (tester) async {
     final selections = <int>[];

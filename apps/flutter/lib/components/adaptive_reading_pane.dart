@@ -221,7 +221,7 @@ class AdaptiveReadingPaneState extends State<AdaptiveReadingPane> {
         final scale =
             (MediaQuery.textScalerOf(context).scale(16) / 16).clamp(1.0, 1.5);
         final minimumWidth = widget.mode == ReadingMode.automatic &&
-                MediaQuery.sizeOf(context).shortestSide < 600
+                constraints.biggest.shortestSide < 600
             ? double.infinity
             : 720.0;
         _canSplit = widget.mode != ReadingMode.disabled &&

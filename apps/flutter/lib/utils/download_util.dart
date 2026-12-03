@@ -46,47 +46,12 @@ class DownloadUtils {
     }
   }
 
-  // 获取相册权限
-  static Future<bool> requestPhotoPer() async {
-    await Permission.photos.request();
-    PermissionStatus status = await Permission.photos.status;
-    if (status == PermissionStatus.denied ||
-        status == PermissionStatus.permanentlyDenied) {
-      SmartDialog.show(
-        useSystem: true,
-        animationType: SmartAnimationType.centerFade_otherSlide,
-        builder: (BuildContext context) {
-          return AlertDialog(
-            title: const Text('提示'),
-            content: const Text('相册权限未授权'),
-            actions: [
-              TextButton(
-                onPressed: () async {
-                  openAppSettings();
-                },
-                child: const Text('去授权'),
-              )
-            ],
-          );
-        },
-      );
-      return false;
-    } else {
-      return true;
-    }
-  }
-
   static Future<void> downloadImg(List<String> urlList) async {
     try {
       if (Platform.isAndroid &&
-          (await DeviceInfoPlugin().androidInfo).version.sdkInt <= 32) {
-        if (!await requestStoragePer()) {
-          return;
-        }
-      } else {
-        if (!await requestPhotoPer()) {
-          return;
-        }
+          (await DeviceInfoPlugin().androidInfo).version.sdkInt <= 28 &&
+          !await requestStoragePer()) {
+        return;
       }
       SmartDialog.showLoading(msg: '保存中');
       Dio dio = Dio();
@@ -102,7 +67,7 @@ class DownloadUtils {
         );
         if (result.errorMessage != null) {
           SmartDialog.dismiss();
-          SmartDialog.showToast('第 ${index + 1} 张图片保存失败，请检查存储权限');
+          SmartDialog.showToast('第 ${index + 1} 张图片保存失败');
         }
         if (index == urlList.length - 1) {
           SmartDialog.dismiss();
@@ -113,7 +78,7 @@ class DownloadUtils {
       }
     } catch (err) {
       SmartDialog.dismiss();
-      SmartDialog.showToast('图片保存失败，请检查网络或存储权限');
+      SmartDialog.showToast('图片保存失败，请检查网络或系统相册访问');
     }
   }
 }

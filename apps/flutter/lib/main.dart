@@ -33,9 +33,11 @@ import 'utils/cache_util.dart';
 import 'utils/storage_util.dart';
 import 'utils/app_theme.dart';
 import 'utils/android_links.dart';
+import 'utils/image_picker_setup.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  configureSystemPhotoPicker();
 
   // Feed lists decode large photos; the 100 MB default image cache
   // evicts them after a few screens, so scrolling back re-decodes

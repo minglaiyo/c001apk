@@ -937,8 +937,7 @@ class _FeedPageState extends State<FeedPage> {
 
   Widget _buildScreen(BuildContext context) {
     return LayoutBuilder(builder: (context, constraints) {
-      final wide = constraints.maxWidth >= 600 &&
-          MediaQuery.sizeOf(context).shortestSide >= 600;
+      final wide = constraints.maxWidth >= 600 && constraints.maxHeight >= 600;
       return ReadingPresentation(
         wide: wide,
         child: Builder(builder: _buildReadingScreen),
